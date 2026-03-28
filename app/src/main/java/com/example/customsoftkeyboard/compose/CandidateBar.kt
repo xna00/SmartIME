@@ -36,20 +36,28 @@ fun CandidateBar(
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         if (isChineseMode) {
-            if (pinyin.isNotEmpty()) {
-                Text(
-                    text = pinyin,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 2.dp)
-                )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(16.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (pinyin.isNotEmpty()) {
+                    Text(
+                        text = pinyin,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(36.dp)
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 candidates.forEachIndexed { index, candidate ->
                     CandidateItem(
@@ -60,12 +68,18 @@ fun CandidateBar(
                 }
             }
         } else {
-            Text(
-                text = "英文模式",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Text(
+                    text = "英文模式",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                )
+            }
         }
     }
 }
