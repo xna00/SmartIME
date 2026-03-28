@@ -18,9 +18,9 @@ description: "设置 Android 开发环境变量，包括 JAVA_HOME 和 Android S
 ### 1. 设置 JAVA_HOME（使用 Android Studio 自带的 Java）
 
 ```bash
-export JAVA_HOME=~/android-studio-panda2-linux/android-studio/jbr
+export JAVA_HOME=$HOME/android-studio-panda2-linux/android-studio/jbr
 export PATH=$JAVA_HOME/bin:$PATH
-export PATH=$PATH:~/Android/Sdk/platform-tools
+export PATH=$PATH:$HOME/Android/Sdk/platform-tools
 ```
 
 ### 2. 验证 Java 版本
@@ -38,7 +38,7 @@ openjdk version "21.0.9" 2025-10-21
 
 确保 `local.properties` 文件包含：
 ```properties
-sdk.dir=~/Android/Sdk
+sdk.dir=$HOME/Android/Sdk
 ```
 
 ## 完整构建命令
