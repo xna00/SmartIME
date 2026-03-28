@@ -33,6 +33,7 @@ import com.example.customsoftkeyboard.models.SimpleKeyItem
 import com.example.customsoftkeyboard.models.SimpleKeyType
 import com.example.customsoftkeyboard.service.SimpleIMEHexadecimalService
 import com.example.customsoftkeyboard.ime.ChineseInputEngine
+import com.example.customsoftkeyboard.ime.NineKeyEngine
 import com.example.customsoftkeyboard.data.ClipboardHistory
 import com.example.customsoftkeyboard.data.ClipboardItem
 
@@ -41,7 +42,9 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
     var isUpperCase by remember { mutableStateOf(false) }
     var showSymbols by remember { mutableStateOf(false) }
     var isChineseMode by remember { mutableStateOf(true) }
+    var isNineKeyMode by remember { mutableStateOf(false) }
     val chineseEngine = remember { ChineseInputEngine() }
+    val nineKeyEngine = remember { NineKeyEngine() }
     var currentPinyin by remember { mutableStateOf("") }
     var candidates by remember { mutableStateOf(listOf<String>()) }
     val context = LocalContext.current
@@ -79,12 +82,19 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
                 candidates = candidates,
                 isChineseMode = isChineseMode,
                 onCandidateSelected = { candidate ->
-                    val text = chineseEngine.selectCandidate(candidates.indexOf(candidate))
-                    if (text != null) {
-                        ime?.currentInputConnection?.commitText(text, 1)
+                    if (isNineKeyMode) {
+                        val text = nineKeyEngine.selectCandidate(candidates.indexOf(candidate))
+                        if (text != null) {
+                            ime?.currentInputConnection?.commitText(text, 1)
+                        }
+                    } else {
+                        val text = chineseEngine.selectCandidate(candidates.indexOf(candidate))
+                        if (text != null) {
+                            ime?.currentInputConnection?.commitText(text, 1)
+                        }
                     }
-                    currentPinyin = chineseEngine.getCurrentPinyin()
-                    candidates = chineseEngine.getCandidates()
+                    currentPinyin = if (isNineKeyMode) nineKeyEngine.getCurrentPinyin() else chineseEngine.getCurrentPinyin()
+                    candidates = if (isNineKeyMode) nineKeyEngine.getCandidates() else chineseEngine.getCandidates()
                 }
             )
         }
@@ -97,24 +107,45 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
                 onToggleSymbols = { showSymbols = false }
             )
         } else if (!showClipboardHistory) {
-            QwertyKeyboard(
-                ime = ime,
-                isUpperCase = isUpperCase,
-                isChineseMode = isChineseMode,
-                chineseEngine = chineseEngine,
-                onStateUpdate = { newPinyin, newCandidates ->
-                    currentPinyin = newPinyin
-                    candidates = newCandidates
-                },
-                onToggleCase = { isUpperCase = !isUpperCase },
-                onToggleSymbols = { showSymbols = true },
-                onToggleLanguage = { 
-                    isChineseMode = !isChineseMode
-                    chineseEngine.clear()
-                    currentPinyin = ""
-                    candidates = emptyList()
-                }
-            )
+            if (isNineKeyMode) {
+                NineKeyKeyboard(
+                    ime = ime,
+                    isChineseMode = isChineseMode,
+                    nineKeyEngine = nineKeyEngine,
+                    onStateUpdate = { newPinyin, newCandidates ->
+                        currentPinyin = newPinyin
+                        candidates = newCandidates
+                    },
+                    onToggleSymbols = { showSymbols = true },
+                    onToggleLanguage = { 
+                        isChineseMode = !isChineseMode
+                        nineKeyEngine.clear()
+                        currentPinyin = ""
+                        candidates = emptyList()
+                    },
+                    onToggleKeyboard = { isNineKeyMode = false }
+                )
+            } else {
+                QwertyKeyboard(
+                    ime = ime,
+                    isUpperCase = isUpperCase,
+                    isChineseMode = isChineseMode,
+                    chineseEngine = chineseEngine,
+                    onStateUpdate = { newPinyin, newCandidates ->
+                        currentPinyin = newPinyin
+                        candidates = newCandidates
+                    },
+                    onToggleCase = { isUpperCase = !isUpperCase },
+                    onToggleSymbols = { showSymbols = true },
+                    onToggleLanguage = { 
+                        isChineseMode = !isChineseMode
+                        chineseEngine.clear()
+                        currentPinyin = ""
+                        candidates = emptyList()
+                    },
+                    onToggleKeyboard = { isNineKeyMode = true }
+                )
+            }
         }
 
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -171,7 +202,8 @@ private fun QwertyKeyboard(
     onStateUpdate: (String, List<String>) -> Unit,
     onToggleCase: () -> Unit,
     onToggleSymbols: () -> Unit,
-    onToggleLanguage: () -> Unit
+    onToggleLanguage: () -> Unit,
+    onToggleKeyboard: () -> Unit
 ) {
     Row(modifier = Modifier.fillMaxWidth()) {
         val row1 = if (isUpperCase) "QWERTYUIOP" else "qwertyuiop"
@@ -293,10 +325,11 @@ private fun QwertyKeyboard(
 
         SimpleHexKey(
             key = SimpleKeyItem(
-                action = SimpleKeyAction.CommitText(","),
-                type = SimpleKeyType.Text(",")
+                action = SimpleKeyAction.CommitText(""),
+                type = SimpleKeyType.Text("九键")
             ),
             ime = ime,
+            onAction = onToggleKeyboard,
             modifier = Modifier.weight(1f)
         )
 
@@ -358,13 +391,184 @@ private fun QwertyKeyboard(
     }
 }
 
+@Composable
+private fun NineKeyKeyboard(
+    ime: SimpleIMEHexadecimalService?,
+    isChineseMode: Boolean,
+    nineKeyEngine: NineKeyEngine,
+    onStateUpdate: (String, List<String>) -> Unit,
+    onToggleSymbols: () -> Unit,
+    onToggleLanguage: () -> Unit,
+    onToggleKeyboard: () -> Unit
+) {
+    val keyLabels = mapOf(
+        '2' to "ABC",
+        '3' to "DEF",
+        '4' to "GHI",
+        '5' to "JKL",
+        '6' to "MNO",
+        '7' to "PQRS",
+        '8' to "TUV",
+        '9' to "WXYZ"
+    )
+
+    fun handleNineKeyPress(key: Char) {
+        if (nineKeyEngine.addDigit(key)) {
+            onStateUpdate(
+                nineKeyEngine.getCurrentPinyin(),
+                nineKeyEngine.getCandidates()
+            )
+        }
+    }
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        listOf('1', '2', '3').forEach { key ->
+            SimpleHexKey(
+                key = SimpleKeyItem(
+                    action = SimpleKeyAction.CommitText(key.toString()),
+                    type = SimpleKeyType.Text(key.toString() + "\n" + (keyLabels[key] ?: ""))
+                ),
+                ime = ime,
+                onAction = { handleNineKeyPress(key) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.Delete,
+                type = SimpleKeyType.Icon(
+                    ImageVector.vectorResource(R.drawable.ic_delete_text)
+                )
+            ),
+            ime = ime,
+            onAction = {
+                if (nineKeyEngine.isActive()) {
+                    nineKeyEngine.deleteDigit()
+                    onStateUpdate(
+                        nineKeyEngine.getDigitSequence(),
+                        nineKeyEngine.getCandidates()
+                    )
+                } else {
+                    ime?.currentInputConnection?.deleteSurroundingText(1, 0)
+                }
+            },
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        listOf('4', '5', '6').forEach { key ->
+            SimpleHexKey(
+                key = SimpleKeyItem(
+                    action = SimpleKeyAction.CommitText(key.toString()),
+                    type = SimpleKeyType.Text(key.toString() + "\n" + (keyLabels[key] ?: ""))
+                ),
+                ime = ime,
+                onAction = { handleNineKeyPress(key) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.Enter,
+                type = SimpleKeyType.Text("↵")
+            ),
+            ime = ime,
+            onAction = {
+                if (nineKeyEngine.isActive()) {
+                    val pinyin = nineKeyEngine.getDigitSequence()
+                    ime?.currentInputConnection?.commitText(pinyin, 1)
+                    nineKeyEngine.clear()
+                    onStateUpdate("", emptyList())
+                } else {
+                    ime?.currentInputConnection?.commitText("\n", 1)
+                }
+            },
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        listOf('7', '8', '9').forEach { key ->
+            SimpleHexKey(
+                key = SimpleKeyItem(
+                    action = SimpleKeyAction.CommitText(key.toString()),
+                    type = SimpleKeyType.Text(key.toString() + "\n" + (keyLabels[key] ?: ""))
+                ),
+                ime = ime,
+                onAction = { handleNineKeyPress(key) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.CommitText(""),
+                type = SimpleKeyType.Text("重输")
+            ),
+            ime = ime,
+            onAction = {
+                nineKeyEngine.clear()
+                onStateUpdate("", emptyList())
+            },
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.CommitText(""),
+                type = SimpleKeyType.Text(if (isChineseMode) "中" else "英")
+            ),
+            ime = ime,
+            onAction = onToggleLanguage,
+            modifier = Modifier.weight(1f)
+        )
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.CommitText(""),
+                type = SimpleKeyType.Text("123")
+            ),
+            ime = ime,
+            onAction = onToggleSymbols,
+            modifier = Modifier.weight(1f)
+        )
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.CommitText("0"),
+                type = SimpleKeyType.Text("0\n ")
+            ),
+            ime = ime,
+            onAction = {
+                ime?.currentInputConnection?.commitText(" ", 1)
+            },
+            modifier = Modifier.weight(1f)
+        )
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.CommitText(""),
+                type = SimpleKeyType.Text("全键")
+            ),
+            ime = ime,
+            onAction = onToggleKeyboard,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
 private fun handleChineseInput(
     ime: SimpleIMEHexadecimalService?,
     chineseEngine: ChineseInputEngine,
     char: Char,
-    onStateUpdate: (String, List<String>) -> Unit
+    onStateUpdate: (String, List<String>) -> Unit,
+    replaceLast: Boolean = false
 ) {
-    if (chineseEngine.addChar(char)) {
+    val success = if (replaceLast) {
+        chineseEngine.replaceLastChar(char)
+    } else {
+        chineseEngine.addChar(char)
+    }
+    if (success) {
         onStateUpdate(
             chineseEngine.getCurrentPinyin(),
             chineseEngine.getCandidates()

@@ -17,6 +17,15 @@ class ChineseInputEngine {
         return false
     }
 
+    fun replaceLastChar(char: Char): Boolean {
+        if (char.isLetter() && char.isLowerCase() && currentPinyin.isNotEmpty()) {
+            currentPinyin.setCharAt(currentPinyin.length - 1, char)
+            updateCandidates()
+            return true
+        }
+        return false
+    }
+
     fun deleteChar(): Boolean {
         if (currentPinyin.isNotEmpty()) {
             currentPinyin.deleteCharAt(currentPinyin.length - 1)
