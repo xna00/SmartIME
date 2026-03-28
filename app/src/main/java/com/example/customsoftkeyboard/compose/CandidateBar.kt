@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,26 +29,26 @@ fun CandidateBar(
     onCandidateSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
             .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         if (isChineseMode) {
             if (pinyin.isNotEmpty()) {
                 Text(
                     text = pinyin,
-                    fontSize = 16.sp,
+                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 12.dp)
+                    modifier = Modifier.padding(bottom = 2.dp)
                 )
             }
 
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 candidates.forEachIndexed { index, candidate ->
@@ -63,7 +64,7 @@ fun CandidateBar(
                 text = "英文模式",
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                modifier = Modifier.padding(start = 8.dp)
+                modifier = Modifier.padding(vertical = 8.dp)
             )
         }
     }
@@ -78,7 +79,7 @@ private fun CandidateItem(
     Box(
         modifier = Modifier
             .widthIn(min = 48.dp, max = 200.dp)
-            .height(40.dp)
+            .height(36.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center
