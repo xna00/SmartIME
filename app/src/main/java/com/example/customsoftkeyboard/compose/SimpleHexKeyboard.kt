@@ -27,6 +27,7 @@ import com.example.customsoftkeyboard.models.SimpleKeyItem
 import com.example.customsoftkeyboard.models.SimpleKeyType
 import com.example.customsoftkeyboard.service.SimpleIMEHexadecimalService
 import com.example.customsoftkeyboard.ime.ChineseInputEngine
+import com.example.customsoftkeyboard.data.ClipboardHistory
 
 @Composable
 fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
@@ -37,14 +38,30 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
     var currentPinyin by remember { mutableStateOf("") }
     var candidates by remember { mutableStateOf(listOf<String>()) }
     val context = LocalContext.current
+    var showClipboardHistory by remember { mutableStateOf(false) }
+    var clipboardHistory by remember { mutableStateOf(listOf<String>()) }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.primary)
     ) {
+        // 剪切板历史视图
+        if (showClipboardHistory) {
+            ClipboardHistoryView(
+                clipboardHistory = clipboardHistory,
+                onClipboardItemSelected = { text ->
+                    ime?.currentInputConnection?.commitText(text, 1)
+                    showClipboardHistory = false
+                },
+                onClose = {
+                    showClipboardHistory = false
+                }
+            )
+        }
+
         // 候选词栏（仅在中文模式下显示）
-        if (isChineseMode) {
+        if (isChineseMode && !showClipboardHistory) {
             CandidateBar(
                 pinyin = currentPinyin,
                 candidates = candidates,
@@ -59,13 +76,13 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        if (showSymbols) {
+        if (showSymbols && !showClipboardHistory) {
             // 符号键盘
             SymbolKeyboard(
                 ime = ime,
                 onToggleSymbols = { showSymbols = false }
             )
-        } else {
+        } else if (!showClipboardHistory) {
             // 字母键盘
             QwertyKeyboard(
                 ime = ime,
@@ -87,8 +104,9 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
             )
         }
 
-        // 快速切换输入法按钮
+        // 快速切换输入法和剪切板按钮
         Row(modifier = Modifier.fillMaxWidth()) {
+            // 左侧：切换输入法按钮
             SimpleHexKey(
                 key = SimpleKeyItem(
                     action = SimpleKeyAction.CommitText(""),
@@ -99,6 +117,22 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
                     // 切换输入法
                     val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                     imm.showInputMethodPicker()
+                },
+                modifier = Modifier.weight(1f)
+            )
+            
+            // 右侧：打开剪切板按钮
+            SimpleHexKey(
+                key = SimpleKeyItem(
+                    action = SimpleKeyAction.CommitText(""),
+                    type = SimpleKeyType.Text("📋")
+                ),
+                ime = ime,
+                onAction = {
+                    // 更新剪切板历史并显示
+                    ClipboardHistory.updateFromClipboard(context)
+                    clipboardHistory = ClipboardHistory.getHistory()
+                    showClipboardHistory = !showClipboardHistory
                 },
                 modifier = Modifier.weight(1f)
             )
