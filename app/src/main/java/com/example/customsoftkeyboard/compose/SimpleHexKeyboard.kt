@@ -1,6 +1,8 @@
 package com.example.customsoftkeyboard.compose
 
+import android.content.ClipDescription
 import android.content.Context
+import android.net.Uri
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import androidx.core.view.inputmethod.EditorInfoCompat
+import androidx.core.view.inputmethod.InputConnectionCompat
+import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.example.customsoftkeyboard.R
 import com.example.customsoftkeyboard.models.SimpleKeyAction
 import com.example.customsoftkeyboard.models.SimpleKeyItem
@@ -57,10 +62,8 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
                             ime?.currentInputConnection?.commitText(item.text, 1)
                         }
                         is ClipboardItem.ImageItem -> {
-                            // 图片粘贴需要特殊处理
-                            // 这里可以显示一个提示，说明图片已复制到剪切板
-                            // 或者尝试将图片 URI 粘贴到输入框
-                            ime?.currentInputConnection?.commitText("[图片]", 1)
+                            // 使用 Commit Content API 发送图片
+                            commitImage(ime, context, item.uri)
                         }
                     }
                     showClipboardHistory = false
@@ -449,5 +452,34 @@ private fun SymbolKeyboard(
             ime = ime,
             modifier = Modifier.weight(2f)
         )
+    }
+}
+
+private fun commitImage(
+    ime: SimpleIMEHexadecimalService?,
+    context: Context,
+    imageUri: Uri
+) {
+    val editorInfo = ime?.currentInputEditorInfo ?: return
+    val inputConnection = ime.currentInputConnection ?: return
+    
+    // 检查编辑器是否支持图片
+    val mimeTypes = EditorInfoCompat.getContentMimeTypes(editorInfo)
+    val supportsImages = mimeTypes.any { it.startsWith("image/") }
+    
+    if (supportsImages) {
+        // 创建 InputContentInfoCompat
+        val inputContentInfo = InputContentInfoCompat(
+            imageUri,
+            ClipDescription("image", arrayOf("image/png", "image/jpeg", "image/gif")),
+            null
+        )
+        
+        // 提交图片内容
+        val flags = InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION
+        InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+    } else {
+        // 如果编辑器不支持图片，显示提示
+        ime.currentInputConnection?.commitText("[图片]", 1)
     }
 }
