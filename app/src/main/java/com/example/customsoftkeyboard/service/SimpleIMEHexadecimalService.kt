@@ -19,6 +19,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.customsoftkeyboard.compose.SimpleHexKeyboard
 import com.example.customsoftkeyboard.data.ClipboardHistory
+import com.example.customsoftkeyboard.data.ClipboardItem
 import com.example.customsoftkeyboard.ui.theme.HexadecimalBoardTheme
 
 class SimpleIMEHexadecimalService : InputMethodService(), LifecycleOwner,
@@ -70,18 +71,35 @@ class SimpleIMEHexadecimalService : InputMethodService(), LifecycleOwner,
             Log.d("SimpleIME", "剪切板内容已改变")
             val clip = clipboardManager?.primaryClip
             if (clip != null && clip.itemCount > 0) {
-                val text = clip.getItemAt(0).text
-                if (text != null) {
-                    val copiedText = text.toString()
-                    Log.d("SimpleIME", "复制的内容: $copiedText")
-                    // 添加到剪切板历史
-                    ClipboardHistory.addClip(copiedText)
+                val item = clip.getItemAt(0)
+                
+                // 检查是否是图片
+                val uri = item.uri
+                if (uri != null) {
+                    Log.d("SimpleIME", "复制了图片: $uri")
+                    // 添加图片到剪切板历史
+                    ClipboardHistory.addClip(ClipboardItem.ImageItem(uri))
                     // 显示 Toast
                     Toast.makeText(
                         applicationContext,
-                        "已复制: ${if (copiedText.length > 20) copiedText.substring(0, 20) + "..." else copiedText}",
+                        "已复制图片",
                         Toast.LENGTH_SHORT
                     ).show()
+                } else {
+                    // 检查是否是文本
+                    val text = item.text
+                    if (text != null) {
+                        val copiedText = text.toString()
+                        Log.d("SimpleIME", "复制的内容: $copiedText")
+                        // 添加到剪切板历史
+                        ClipboardHistory.addClip(ClipboardItem.TextItem(copiedText))
+                        // 显示 Toast
+                        Toast.makeText(
+                            applicationContext,
+                            "已复制: ${if (copiedText.length > 20) copiedText.substring(0, 20) + "..." else copiedText}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             }
         }

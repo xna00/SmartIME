@@ -28,6 +28,7 @@ import com.example.customsoftkeyboard.models.SimpleKeyType
 import com.example.customsoftkeyboard.service.SimpleIMEHexadecimalService
 import com.example.customsoftkeyboard.ime.ChineseInputEngine
 import com.example.customsoftkeyboard.data.ClipboardHistory
+import com.example.customsoftkeyboard.data.ClipboardItem
 
 @Composable
 fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
@@ -39,7 +40,7 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
     var candidates by remember { mutableStateOf(listOf<String>()) }
     val context = LocalContext.current
     var showClipboardHistory by remember { mutableStateOf(false) }
-    var clipboardHistory by remember { mutableStateOf(listOf<String>()) }
+    var clipboardHistory by remember { mutableStateOf(listOf<ClipboardItem>()) }
 
     Column(
         modifier = Modifier
@@ -50,8 +51,18 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
         if (showClipboardHistory) {
             ClipboardHistoryView(
                 clipboardHistory = clipboardHistory,
-                onClipboardItemSelected = { text ->
-                    ime?.currentInputConnection?.commitText(text, 1)
+                onClipboardItemSelected = { item ->
+                    when (item) {
+                        is ClipboardItem.TextItem -> {
+                            ime?.currentInputConnection?.commitText(item.text, 1)
+                        }
+                        is ClipboardItem.ImageItem -> {
+                            // 图片粘贴需要特殊处理
+                            // 这里可以显示一个提示，说明图片已复制到剪切板
+                            // 或者尝试将图片 URI 粘贴到输入框
+                            ime?.currentInputConnection?.commitText("[图片]", 1)
+                        }
+                    }
                     showClipboardHistory = false
                 },
                 onClose = {
