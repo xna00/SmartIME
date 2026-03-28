@@ -36,6 +36,13 @@ fun SimpleHexKey(
     val view = LocalView.current
 
     fun handleKeyAction() {
+        // 如果有自定义的 onAction，优先使用它，不执行默认操作
+        if (onAction != null) {
+            onAction.invoke()
+            return
+        }
+        
+        // 否则执行默认的按键操作
         when (val action = key.action) {
             is SimpleKeyAction.CommitText -> {
                 if (action.text.isNotEmpty()) {
@@ -52,7 +59,6 @@ fun SimpleHexKey(
                 ime?.currentInputConnection?.commitText("\n", 1)
             }
         }
-        onAction?.invoke()
     }
 
     Box(

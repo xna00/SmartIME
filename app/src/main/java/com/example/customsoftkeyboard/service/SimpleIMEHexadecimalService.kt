@@ -30,6 +30,13 @@ class SimpleIMEHexadecimalService : InputMethodService(), LifecycleOwner,
     override val savedStateRegistry: SavedStateRegistry
         get() = savedStateRegistryController.savedStateRegistry
 
+    override fun onCreateCandidatesView(): View? {
+        return super.onCreateCandidatesView()
+    }
+
+    override fun onCreateExtractTextView(): View? {
+        return super.onCreateExtractTextView()
+    }
     override fun onCreateInputView(): View {
         window?.window?.decorView?.let { decorView ->
             decorView.setViewTreeLifecycleOwner(this)
