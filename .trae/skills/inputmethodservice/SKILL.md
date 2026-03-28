@@ -113,4 +113,87 @@ class MyInputMethodService : InputMethodService() {
 4. **测试**：在不同设备和系统版本上测试
 5. **用户反馈**：提供触觉反馈和视觉反馈
 
+## 图片键盘支持（Commit Content API）
+
+从 Android 7.1（API 级别 25）开始，Android SDK 包含 Commit Content API，为 IME 提供了一种通用方式，直接将富媒体内容（如图片、表情符号、贴纸等）发布到应用中的文本编辑器。
+
+**官方文档**：https://developer.android.com/develop/ui/views/touch-and-input/image-keyboard?hl=zh-cn
+
+### 工作原理
+
+1. 当用户点按 EditText 时，编辑器会发送 `EditorInfo.contentMimeTypes`
+2. IME 读取支持的类型列表，并在编辑器可以接受的软键盘中显示内容
+3. 当用户选择图片时，IME 调用 `commitContent()` 并发送 `InputContentInfo`
+
+### 为应用添加图片支持
+
+应用需要告知 IME 它接受的内容类型：
+
+```kotlin
+var editText: EditText = object : EditText(this) {
+    override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
+        var ic = super.onCreateInputConnection(outAttrs)
+        EditorInfoCompat.setContentMimeTypes(outAttrs, arrayOf("image/png"))
+        val mimeTypes = ViewCompat.getOnReceiveContentMimeTypes(this)
+        if (mimeTypes != null) {
+            EditorInfoCompat.setContentMimeTypes(outAttrs, mimeTypes)
+            ic = InputConnectionCompat.createWrapper(this, ic, outAttrs)
+        }
+        return ic
+    }
+}
+```
+
+### 为 IME 添加图片支持
+
+IME 需要检查编辑器支持的内容类型，并发送富媒体内容：
+
+```kotlin
+// 检查编辑器支持的 MIME 类型
+val editorInfo = currentInputEditorInfo
+val mimeTypes = EditorInfoCompat.getContentMimeTypes(editorInfo)
+
+// 检查是否支持图片
+val supportsImages = mimeTypes.any { it.startsWith("image/") }
+
+if (supportsImages) {
+    // 显示图片选择界面
+    val imageUri = selectImage()
+    
+    // 提交图片内容
+    val inputContentInfo = InputContentInfoCompat(
+        imageUri,
+        ClipDescription("image", arrayOf("image/png")),
+        null
+    )
+    
+    val inputConnection = currentInputConnection
+    val flags = InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION
+    
+    InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+}
+```
+
+### 关键类和方法
+
+- **EditorInfoCompat**：提供内容 MIME 类型支持
+- **InputContentInfoCompat**：包含内容 URI 和元数据
+- **InputConnectionCompat.commitContent()**：提交富媒体内容
+- **setContentMimeTypes()**：设置支持的 MIME 类型
+- **getContentMimeTypes()**：获取支持的 MIME 类型
+
+### 注意事项
+
+1. **权限**：IME 需要请求和释放 `INPUT_CONTENT_GRANT_READ_URI_PERMISSION` 权限
+2. **MIME 类型匹配**：编辑器应忽略不匹配的 MIME 类型内容
+3. **异步处理**：编辑器可以异步加载内容
+4. **兼容性**：使用 v13 支持库以确保向后兼容
+
+### 推荐做法
+
+- 不支持富媒体内容的编辑器不应调用 `setContentMimeTypes()`
+- 富媒体内容不会影响文本位置或光标
+- 内容提交后立即生效，无法像文本一样修改
+- 如需允许用户修改或删除内容，需自行实现逻辑
+
 通过正确使用 `InputMethodService`，开发者可以创建功能丰富、用户友好的自定义输入法应用。
