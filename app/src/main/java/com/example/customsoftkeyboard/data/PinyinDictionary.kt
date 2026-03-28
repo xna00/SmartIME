@@ -405,11 +405,219 @@ object PinyinDictionary {
         "zuo" to listOf("作", "做", "坐", "左", "座")
     )
 
+    private val phrases = mapOf(
+        "nihao" to listOf("你好"),
+        "xiexie" to listOf("谢谢"),
+        "zaijian" to listOf("再见"),
+        "duibuqi" to listOf("对不起"),
+        "meiguanxi" to listOf("没关系"),
+        "bukeqi" to listOf("不客气"),
+        "woaini" to listOf("我爱你"),
+        "zhongguo" to listOf("中国"),
+        "beijing" to listOf("北京"),
+        "shanghai" to listOf("上海"),
+        "tianqi" to listOf("天气"),
+        "jintian" to listOf("今天"),
+        "mingtian" to listOf("明天"),
+        "zuotian" to listOf("昨天"),
+        "shijian" to listOf("时间"),
+        "dianhua" to listOf("电话"),
+        "shouji" to listOf("手机"),
+        "dian nao" to listOf("电脑"),
+        "wangluo" to listOf("网络"),
+        "gongzuo" to listOf("工作"),
+        "xuexi" to listOf("学习"),
+        "shenghuo" to listOf("生活"),
+        "pengyou" to listOf("朋友"),
+        "jiaren" to listOf("家人"),
+        "baba" to listOf("爸爸"),
+        "mama" to listOf("妈妈"),
+        "gege" to listOf("哥哥"),
+        "jiejie" to listOf("姐姐"),
+        "didi" to listOf("弟弟"),
+        "meimei" to listOf("妹妹"),
+        "laoshi" to listOf("老师"),
+        "xuesheng" to listOf("学生"),
+        "yisheng" to listOf("医生"),
+        "hushi" to listOf("护士"),
+        "jingcha" to listOf("警察"),
+        "siji" to listOf("司机"),
+        "yinhang" to listOf("银行"),
+        "yiyuan" to listOf("医院"),
+        "xuexiao" to listOf("学校"),
+        "gongsi" to listOf("公司"),
+        "jiudian" to listOf("酒店"),
+        "canting" to listOf("餐厅"),
+        "shangdian" to listOf("商店"),
+        "chao shi" to listOf("超市"),
+        "qiche" to listOf("汽车"),
+        "huoche" to listOf("火车"),
+        "feiji" to listOf("飞机"),
+        "diti" to listOf("地铁"),
+        "gongjiao" to listOf("公交"),
+        "zixingche" to listOf("自行车"),
+        "wenti" to listOf("问题"),
+        "da'an" to listOf("答案"),
+        "yuan'yin" to listOf("原因"),
+        "jieguo" to listOf("结果"),
+        "kaishi" to listOf("开始"),
+        "jieshu" to listOf("结束"),
+        "jixu" to listOf("继续"),
+        "tingzhi" to listOf("停止"),
+        "dengdai" to listOf("等待"),
+        "zhidao" to listOf("知道"),
+        "liaojie" to listOf("了解"),
+        "renshi" to listOf("认识"),
+        "xiangxin" to listOf("相信"),
+        "xiwang" to listOf("希望"),
+        "xuyao" to listOf("需要"),
+        "yinggai" to listOf("应该"),
+        "nenggou" to listOf("能够"),
+        "keyi" to listOf("可以"),
+        "bixu" to listOf("必须"),
+        "yiding" to listOf("一定"),
+        "keneng" to listOf("可能"),
+        "yexu" to listOf("也许"),
+        "daran" to listOf("当然"),
+        "zhen de" to listOf("真的"),
+        "jia de" to listOf("假的"),
+        "hao de" to listOf("好的"),
+        "dui de" to listOf("对的"),
+        "cuo de" to listOf("错的"),
+        "da de" to listOf("大的"),
+        "xiao de" to listOf("小的"),
+        "gao de" to listOf("高的"),
+        "ai de" to listOf("矮的"),
+        "chang de" to listOf("长的"),
+        "duan de" to listOf("短的"),
+        "kuai de" to listOf("快的"),
+        "man de" to listOf("慢的"),
+        "xin de" to listOf("新的"),
+        "jiu de" to listOf("旧的"),
+        "hao kan" to listOf("好看"),
+        "nan kan" to listOf("难看"),
+        "hao chi" to listOf("好吃"),
+        "nan chi" to listOf("难吃"),
+        "hao wan" to listOf("好玩"),
+        "nan wan" to listOf("难玩"),
+        "rongyi" to listOf("容易"),
+        "kunnan" to listOf("困难"),
+        "jiandan" to listOf("简单"),
+        "fuzha" to listOf("复杂"),
+        "zhongyao" to listOf("重要"),
+        "pubian" to listOf("普遍"),
+        "tebie" to listOf("特别"),
+        "yiban" to listOf("一般"),
+        "changjian" to listOf("常见"),
+        "xiyou" to listOf("稀有"),
+        "pianyi" to listOf("便宜"),
+        "gui" to listOf("贵"),
+        "fuqian" to listOf("富钱"),
+        "qiong" to listOf("穷"),
+        "kuaile" to listOf("快乐"),
+        "shangxin" to listOf("伤心"),
+        "gaoxing" to listOf("高兴"),
+        "nanguo" to listOf("难过"),
+        "shengqi" to listOf("生气"),
+        "jingxi" to listOf("惊喜"),
+        "haipa" to listOf("害怕"),
+        "dianxin" to listOf("担心"),
+        "fangxin" to listOf("放心"),
+        "anxin" to listOf("安心"),
+        "guanxin" to listOf("关心"),
+        "xiaoxin" to listOf("小心"),
+        "daxin" to listOf("大心"),
+        "yonggan" to listOf("勇敢"),
+        "danxiao" to listOf("胆小"),
+        "congming" to listOf("聪明"),
+        "yuchun" to listOf("愚蠢"),
+        "lao shi" to listOf("老实"),
+        "jiaohua" to listOf("狡猾"),
+        "shandliang" to listOf("善良"),
+        "exi" to listOf("恶习"),
+        "re qing" to listOf("热情"),
+        "leng dan" to listOf("冷淡"),
+        "you hao" to listOf("友好"),
+        "di yi" to listOf("敌意"),
+        "cheng shi" to listOf("诚实"),
+        "xu wei" to listOf("虚伪"),
+        "ren zhen" to listOf("认真"),
+        "ma hu" to listOf("马虎"),
+        "nu li" to listOf("努力"),
+        "lan duo" to listOf("懒惰"),
+        "qin fen" to listOf("勤奋"),
+        "ji jie" to listOf("积极"),
+        "xiao ji" to listOf("消极"),
+        "le guan" to listOf("乐观"),
+        "bei guan" to listOf("悲观"),
+        "zi xin" to listOf("自信"),
+        "zi bei" to listOf("自卑"),
+        "jiao ao" to listOf("骄傲"),
+        "qian xu" to listOf("谦虚")
+    )
+
+    private val validPinyinSet = dictionary.keys.toSet()
+
     fun getCandidates(pinyin: String): List<String> {
-        return dictionary[pinyin.lowercase()] ?: emptyList()
+        val lowerPinyin = pinyin.lowercase()
+        
+        val phraseCandidates = phrases[lowerPinyin] ?: emptyList()
+        
+        val singleCandidates = dictionary[lowerPinyin] ?: emptyList()
+        
+        return phraseCandidates + singleCandidates
     }
 
     fun hasPinyin(pinyin: String): Boolean {
         return dictionary.containsKey(pinyin.lowercase())
+    }
+
+    fun splitPinyin(pinyin: String): List<String>? {
+        if (pinyin.isEmpty()) return emptyList()
+        
+        val results = mutableListOf<List<String>>()
+        splitPinyinHelper(pinyin.lowercase(), emptyList(), results)
+        
+        return results.firstOrNull()
+    }
+
+    private fun splitPinyinHelper(
+        remaining: String,
+        current: List<String>,
+        results: MutableList<List<String>>
+    ) {
+        if (remaining.isEmpty()) {
+            results.add(current)
+            return
+        }
+        
+        if (results.isNotEmpty()) return
+        
+        for (i in remaining.length downTo 1) {
+            val prefix = remaining.substring(0, i)
+            if (validPinyinSet.contains(prefix)) {
+                splitPinyinHelper(
+                    remaining.substring(i),
+                    current + prefix,
+                    results
+                )
+                if (results.isNotEmpty()) return
+            }
+        }
+    }
+
+    fun getPinyinSplitCandidates(pinyin: String): Pair<List<String>, List<String>> {
+        val split = splitPinyin(pinyin)
+        
+        if (split == null || split.isEmpty()) {
+            return Pair(emptyList(), emptyList())
+        }
+        
+        val lastPinyin = split.last()
+        val previousPinyins = split.dropLast(1)
+        
+        val lastCandidates = dictionary[lastPinyin] ?: emptyList()
+        
+        return Pair(previousPinyins, lastCandidates)
     }
 }

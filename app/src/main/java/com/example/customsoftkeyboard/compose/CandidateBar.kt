@@ -36,17 +36,15 @@ fun CandidateBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isChineseMode) {
-            // 中文模式：显示当前拼音和候选词
             if (pinyin.isNotEmpty()) {
                 Text(
                     text = pinyin,
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(end = 12.dp)
                 )
             }
 
-            // 候选词列表
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -60,7 +58,6 @@ fun CandidateBar(
                 }
             }
         } else {
-            // 英文模式：显示提示文字
             Text(
                 text = "英文模式",
                 fontSize = 14.sp,
