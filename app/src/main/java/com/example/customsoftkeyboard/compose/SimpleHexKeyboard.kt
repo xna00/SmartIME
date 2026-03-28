@@ -2,6 +2,7 @@ package com.example.customsoftkeyboard.compose
 
 import android.content.ClipDescription
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
@@ -118,7 +119,7 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
             )
         }
 
-        // 快速切换输入法和剪切板按钮
+        // 快速切换输入法、随机图片和剪切板按钮
         Row(modifier = Modifier.fillMaxWidth()) {
             // 左侧：切换输入法按钮
             SimpleHexKey(
@@ -131,6 +132,20 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
                     // 切换输入法
                     val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                     imm.showInputMethodPicker()
+                },
+                modifier = Modifier.weight(1f)
+            )
+            
+            // 中间：生成随机图片按钮
+            SimpleHexKey(
+                key = SimpleKeyItem(
+                    action = SimpleKeyAction.CommitText(""),
+                    type = SimpleKeyType.Text("🎨")
+                ),
+                ime = ime,
+                onAction = {
+                    // 生成随机图片并提交
+                    commitRandomImage(ime, context)
                 },
                 modifier = Modifier.weight(1f)
             )
@@ -477,9 +492,73 @@ private fun commitImage(
         
         // 提交图片内容
         val flags = InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION
-        InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+        
+        try {
+            // 请求权限
+            inputContentInfo.requestPermission()
+            
+            // 提交内容
+            InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, flags, null)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            // 如果失败，尝试不带权限请求提交
+            InputConnectionCompat.commitContent(inputConnection, editorInfo, inputContentInfo, 0, null)
+        }
     } else {
         // 如果编辑器不支持图片，显示提示
         ime.currentInputConnection?.commitText("[图片]", 1)
     }
+}
+
+private fun commitRandomImage(
+    ime: SimpleIMEHexadecimalService?,
+    context: Context
+) {
+    // 生成随机图片
+    val imageData = generateRandomImage()
+    
+    // 保存到临时文件
+    val tempFile = java.io.File(context.cacheDir, "random_image_${System.currentTimeMillis()}.png")
+    try {
+        java.io.FileOutputStream(tempFile).use { outputStream ->
+            outputStream.write(imageData)
+        }
+        
+        // 使用 FileProvider 生成 URI
+        val imageUri = androidx.core.content.FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            tempFile
+        )
+        
+        // 提交图片
+        commitImage(ime, context, imageUri)
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
+}
+
+private fun generateRandomImage(): ByteArray {
+    // 创建一个 200x200 的随机彩色图片
+    val width = 200
+    val height = 200
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    
+    // 随机生成颜色
+    val random = java.util.Random()
+    val colors = IntArray(width * height)
+    for (i in colors.indices) {
+        val r = random.nextInt(256)
+        val g = random.nextInt(256)
+        val b = random.nextInt(256)
+        colors[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+    bitmap.setPixels(colors, 0, width, 0, 0, width, height)
+    
+    // 转换为 PNG 字节数组
+    val outputStream = java.io.ByteArrayOutputStream()
+    bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
+    bitmap.recycle()
+    
+    return outputStream.toByteArray()
 }
