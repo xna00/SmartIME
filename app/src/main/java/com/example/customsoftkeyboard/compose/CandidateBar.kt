@@ -23,13 +23,10 @@ import androidx.compose.ui.unit.sp
 fun CandidateBar(
     pinyin: String,
     candidates: List<String>,
+    isChineseMode: Boolean,
     onCandidateSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (candidates.isEmpty() && pinyin.isEmpty()) {
-        return
-    }
-
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -38,28 +35,38 @@ fun CandidateBar(
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 显示当前拼音
-        if (pinyin.isNotEmpty()) {
-            Text(
-                text = pinyin,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(end = 12.dp)
-            )
-        }
-
-        // 候选词列表
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            candidates.forEachIndexed { index, candidate ->
-                CandidateItem(
-                    candidate = candidate,
-                    index = index,
-                    onClick = { onCandidateSelected(candidate) }
+        if (isChineseMode) {
+            // 中文模式：显示当前拼音和候选词
+            if (pinyin.isNotEmpty()) {
+                Text(
+                    text = pinyin,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
             }
+
+            // 候选词列表
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                candidates.forEachIndexed { index, candidate ->
+                    CandidateItem(
+                        candidate = candidate,
+                        index = index,
+                        onClick = { onCandidateSelected(candidate) }
+                    )
+                }
+            }
+        } else {
+            // 英文模式：显示提示文字
+            Text(
+                text = "英文模式",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                modifier = Modifier.padding(start = 8.dp)
+            )
         }
     }
 }

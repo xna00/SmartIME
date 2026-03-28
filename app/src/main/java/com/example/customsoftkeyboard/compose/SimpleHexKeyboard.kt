@@ -75,11 +75,12 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
             )
         }
 
-        // 候选词栏（仅在中文模式下显示）
-        if (isChineseMode && !showClipboardHistory) {
+        // 候选词栏（始终显示）
+        if (!showClipboardHistory) {
             CandidateBar(
                 pinyin = currentPinyin,
                 candidates = candidates,
+                isChineseMode = isChineseMode,
                 onCandidateSelected = { candidate ->
                     ime?.currentInputConnection?.commitText(candidate, 1)
                     chineseEngine.clear()
