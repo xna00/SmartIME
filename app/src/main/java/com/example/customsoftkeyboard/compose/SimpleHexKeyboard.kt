@@ -23,17 +23,32 @@ import com.example.customsoftkeyboard.models.SimpleKeyAction
 import com.example.customsoftkeyboard.models.SimpleKeyItem
 import com.example.customsoftkeyboard.models.SimpleKeyType
 import com.example.customsoftkeyboard.service.SimpleIMEHexadecimalService
+import com.example.customsoftkeyboard.ime.ChineseInputEngine
 
 @Composable
 fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
     var isUpperCase by remember { mutableStateOf(false) }
     var showSymbols by remember { mutableStateOf(false) }
+    var isChineseMode by remember { mutableStateOf(true) }
+    val chineseEngine = remember { ChineseInputEngine() }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.primary)
     ) {
+        // 候选词栏（仅在中文模式下显示）
+        if (isChineseMode) {
+            CandidateBar(
+                pinyin = chineseEngine.getCurrentPinyin(),
+                candidates = chineseEngine.getCandidates(),
+                onCandidateSelected = { candidate ->
+                    ime?.currentInputConnection?.commitText(candidate, 1)
+                    chineseEngine.clear()
+                }
+            )
+        }
+
         Spacer(modifier = Modifier.height(10.dp))
 
         if (showSymbols) {
@@ -47,8 +62,14 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
             QwertyKeyboard(
                 ime = ime,
                 isUpperCase = isUpperCase,
+                isChineseMode = isChineseMode,
+                chineseEngine = chineseEngine,
                 onToggleCase = { isUpperCase = !isUpperCase },
-                onToggleSymbols = { showSymbols = true }
+                onToggleSymbols = { showSymbols = true },
+                onToggleLanguage = { 
+                    isChineseMode = !isChineseMode
+                    chineseEngine.clear()
+                }
             )
         }
 
@@ -60,8 +81,11 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
 private fun QwertyKeyboard(
     ime: SimpleIMEHexadecimalService?,
     isUpperCase: Boolean,
+    isChineseMode: Boolean,
+    chineseEngine: ChineseInputEngine,
     onToggleCase: () -> Unit,
-    onToggleSymbols: () -> Unit
+    onToggleSymbols: () -> Unit,
+    onToggleLanguage: () -> Unit
 ) {
     // 第一行：QWERTYUIOP
     Row(modifier = Modifier.fillMaxWidth()) {
@@ -73,6 +97,13 @@ private fun QwertyKeyboard(
                     type = SimpleKeyType.Text(char.toString())
                 ),
                 ime = ime,
+                onAction = {
+                    if (isChineseMode && !isUpperCase) {
+                        handleChineseInput(ime, chineseEngine, char.lowercaseChar())
+                    } else {
+                        ime?.currentInputConnection?.commitText(char.toString(), 1)
+                    }
+                },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -89,6 +120,13 @@ private fun QwertyKeyboard(
                     type = SimpleKeyType.Text(char.toString())
                 ),
                 ime = ime,
+                onAction = {
+                    if (isChineseMode && !isUpperCase) {
+                        handleChineseInput(ime, chineseEngine, char.lowercaseChar())
+                    } else {
+                        ime?.currentInputConnection?.commitText(char.toString(), 1)
+                    }
+                },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -116,6 +154,13 @@ private fun QwertyKeyboard(
                     type = SimpleKeyType.Text(char.toString())
                 ),
                 ime = ime,
+                onAction = {
+                    if (isChineseMode && !isUpperCase) {
+                        handleChineseInput(ime, chineseEngine, char.lowercaseChar())
+                    } else {
+                        ime?.currentInputConnection?.commitText(char.toString(), 1)
+                    }
+                },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -129,12 +174,32 @@ private fun QwertyKeyboard(
                 )
             ),
             ime = ime,
+            onAction = {
+                if (isChineseMode && chineseEngine.isActive()) {
+                    if (!chineseEngine.deleteChar()) {
+                        ime?.currentInputConnection?.deleteSurroundingText(1, 0)
+                    }
+                } else {
+                    ime?.currentInputConnection?.deleteSurroundingText(1, 0)
+                }
+            },
             modifier = Modifier.weight(1.5f)
         )
     }
 
-    // 第四行：符号切换、逗号、空格、句号、回车
+    // 第四行：中/英切换、符号切换、逗号、空格、句号、回车
     Row(modifier = Modifier.fillMaxWidth()) {
+        // 中/英切换键
+        SimpleHexKey(
+            key = SimpleKeyItem(
+                action = SimpleKeyAction.CommitText(""),
+                type = SimpleKeyType.Text(if (isChineseMode) "中" else "英")
+            ),
+            ime = ime,
+            onAction = onToggleLanguage,
+            modifier = Modifier.weight(1.5f)
+        )
+
         // 符号切换键
         SimpleHexKey(
             key = SimpleKeyItem(
@@ -163,7 +228,21 @@ private fun QwertyKeyboard(
                 type = SimpleKeyType.Text("空格")
             ),
             ime = ime,
-            modifier = Modifier.weight(4f)
+            onAction = {
+                if (isChineseMode && chineseEngine.isActive()) {
+                    // 在中文模式下，空格选择第一个候选词
+                    val firstCandidate = chineseEngine.getFirstCandidate()
+                    if (firstCandidate != null) {
+                        ime?.currentInputConnection?.commitText(firstCandidate, 1)
+                        chineseEngine.clear()
+                    } else {
+                        ime?.currentInputConnection?.commitText(" ", 1)
+                    }
+                } else {
+                    ime?.currentInputConnection?.commitText(" ", 1)
+                }
+            },
+            modifier = Modifier.weight(3f)
         )
 
         // 句号
@@ -183,8 +262,28 @@ private fun QwertyKeyboard(
                 type = SimpleKeyType.Text("↵")
             ),
             ime = ime,
+            onAction = {
+                if (isChineseMode && chineseEngine.isActive()) {
+                    // 在中文模式下，回车提交拼音
+                    val pinyin = chineseEngine.getCurrentPinyin()
+                    ime?.currentInputConnection?.commitText(pinyin, 1)
+                    chineseEngine.clear()
+                } else {
+                    ime?.currentInputConnection?.commitText("\n", 1)
+                }
+            },
             modifier = Modifier.weight(1.5f)
         )
+    }
+}
+
+private fun handleChineseInput(
+    ime: SimpleIMEHexadecimalService?,
+    chineseEngine: ChineseInputEngine,
+    char: Char
+) {
+    if (chineseEngine.addChar(char)) {
+        // 拼音已更新，候选词会自动更新
     }
 }
 
