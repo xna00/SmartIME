@@ -1,5 +1,7 @@
 package com.example.customsoftkeyboard.compose
 
+import android.content.Context
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.example.customsoftkeyboard.R
@@ -31,6 +34,9 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
     var showSymbols by remember { mutableStateOf(false) }
     var isChineseMode by remember { mutableStateOf(true) }
     val chineseEngine = remember { ChineseInputEngine() }
+    var currentPinyin by remember { mutableStateOf("") }
+    var candidates by remember { mutableStateOf(listOf<String>()) }
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -40,11 +46,13 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
         // 候选词栏（仅在中文模式下显示）
         if (isChineseMode) {
             CandidateBar(
-                pinyin = chineseEngine.getCurrentPinyin(),
-                candidates = chineseEngine.getCandidates(),
+                pinyin = currentPinyin,
+                candidates = candidates,
                 onCandidateSelected = { candidate ->
                     ime?.currentInputConnection?.commitText(candidate, 1)
                     chineseEngine.clear()
+                    currentPinyin = ""
+                    candidates = emptyList()
                 }
             )
         }
@@ -64,12 +72,35 @@ fun SimpleHexKeyboard(ime: SimpleIMEHexadecimalService?) {
                 isUpperCase = isUpperCase,
                 isChineseMode = isChineseMode,
                 chineseEngine = chineseEngine,
+                onPinyinUpdate = { pinyin, newCandidates ->
+                    currentPinyin = pinyin
+                    candidates = newCandidates
+                },
                 onToggleCase = { isUpperCase = !isUpperCase },
                 onToggleSymbols = { showSymbols = true },
                 onToggleLanguage = { 
                     isChineseMode = !isChineseMode
                     chineseEngine.clear()
+                    currentPinyin = ""
+                    candidates = emptyList()
                 }
+            )
+        }
+
+        // 快速切换输入法按钮
+        Row(modifier = Modifier.fillMaxWidth()) {
+            SimpleHexKey(
+                key = SimpleKeyItem(
+                    action = SimpleKeyAction.CommitText(""),
+                    type = SimpleKeyType.Text("🌐")
+                ),
+                ime = ime,
+                onAction = {
+                    // 切换输入法
+                    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.showInputMethodPicker()
+                },
+                modifier = Modifier.weight(1f)
             )
         }
 
@@ -83,6 +114,7 @@ private fun QwertyKeyboard(
     isUpperCase: Boolean,
     isChineseMode: Boolean,
     chineseEngine: ChineseInputEngine,
+    onPinyinUpdate: (String, List<String>) -> Unit,
     onToggleCase: () -> Unit,
     onToggleSymbols: () -> Unit,
     onToggleLanguage: () -> Unit
@@ -99,7 +131,7 @@ private fun QwertyKeyboard(
                 ime = ime,
                 onAction = {
                     if (isChineseMode && !isUpperCase) {
-                        handleChineseInput(ime, chineseEngine, char.lowercaseChar())
+                        handleChineseInput(ime, chineseEngine, char.lowercaseChar(), onPinyinUpdate)
                     } else {
                         ime?.currentInputConnection?.commitText(char.toString(), 1)
                     }
@@ -122,7 +154,7 @@ private fun QwertyKeyboard(
                 ime = ime,
                 onAction = {
                     if (isChineseMode && !isUpperCase) {
-                        handleChineseInput(ime, chineseEngine, char.lowercaseChar())
+                        handleChineseInput(ime, chineseEngine, char.lowercaseChar(), onPinyinUpdate)
                     } else {
                         ime?.currentInputConnection?.commitText(char.toString(), 1)
                     }
@@ -156,7 +188,7 @@ private fun QwertyKeyboard(
                 ime = ime,
                 onAction = {
                     if (isChineseMode && !isUpperCase) {
-                        handleChineseInput(ime, chineseEngine, char.lowercaseChar())
+                        handleChineseInput(ime, chineseEngine, char.lowercaseChar(), onPinyinUpdate)
                     } else {
                         ime?.currentInputConnection?.commitText(char.toString(), 1)
                     }
@@ -176,7 +208,9 @@ private fun QwertyKeyboard(
             ime = ime,
             onAction = {
                 if (isChineseMode && chineseEngine.isActive()) {
-                    if (!chineseEngine.deleteChar()) {
+                    if (chineseEngine.deleteChar()) {
+                        onPinyinUpdate(chineseEngine.getCurrentPinyin(), chineseEngine.getCandidates())
+                    } else {
                         ime?.currentInputConnection?.deleteSurroundingText(1, 0)
                     }
                 } else {
@@ -280,10 +314,12 @@ private fun QwertyKeyboard(
 private fun handleChineseInput(
     ime: SimpleIMEHexadecimalService?,
     chineseEngine: ChineseInputEngine,
-    char: Char
+    char: Char,
+    onPinyinUpdate: (String, List<String>) -> Unit
 ) {
     if (chineseEngine.addChar(char)) {
-        // 拼音已更新，候选词会自动更新
+        // 拼音已更新，通知 UI 更新
+        onPinyinUpdate(chineseEngine.getCurrentPinyin(), chineseEngine.getCandidates())
     }
 }
 
