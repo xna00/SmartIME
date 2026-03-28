@@ -44,7 +44,7 @@ sdk.dir=$HOME/Android/Sdk
 ## 完整构建命令
 
 ```bash
-export JAVA_HOME=~/android-studio-panda2-linux/android-studio/jbr
+export JAVA_HOME=$HOME/android-studio-panda2-linux/android-studio/jbr
 export PATH=$JAVA_HOME/bin:$PATH
 ./gradlew build
 ```
