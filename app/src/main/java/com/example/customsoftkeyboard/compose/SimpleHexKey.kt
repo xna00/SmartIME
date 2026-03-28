@@ -1,10 +1,10 @@
 package com.example.customsoftkeyboard.compose
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.example.customsoftkeyboard.models.SimpleKeyAction
 import com.example.customsoftkeyboard.models.SimpleKeyItem
@@ -31,6 +32,7 @@ fun SimpleHexKey(
     val backgroundColor = MaterialTheme.colorScheme.secondary
     val textColor = MaterialTheme.colorScheme.onSecondary
     val borderColor = MaterialTheme.colorScheme.outline
+    val view = LocalView.current
 
     fun handleKeyAction() {
         when (val action = key.action) {
@@ -57,6 +59,7 @@ fun SimpleHexKey(
             .border(1.dp, borderColor, RoundedCornerShape(5.dp))
             .background(backgroundColor)
             .clickable {
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 handleKeyAction()
             }
     ) {
