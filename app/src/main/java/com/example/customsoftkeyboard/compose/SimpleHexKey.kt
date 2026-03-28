@@ -27,6 +27,7 @@ import com.example.customsoftkeyboard.service.SimpleIMEHexadecimalService
 fun SimpleHexKey(
     key: SimpleKeyItem,
     ime: SimpleIMEHexadecimalService?,
+    onAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = MaterialTheme.colorScheme.secondary
@@ -37,7 +38,9 @@ fun SimpleHexKey(
     fun handleKeyAction() {
         when (val action = key.action) {
             is SimpleKeyAction.CommitText -> {
-                ime?.currentInputConnection?.commitText(action.text, 1)
+                if (action.text.isNotEmpty()) {
+                    ime?.currentInputConnection?.commitText(action.text, 1)
+                }
             }
             SimpleKeyAction.Delete -> {
                 ime?.currentInputConnection?.deleteSurroundingText(1, 0)
@@ -49,6 +52,7 @@ fun SimpleHexKey(
                 ime?.currentInputConnection?.commitText("\n", 1)
             }
         }
+        onAction?.invoke()
     }
 
     Box(
