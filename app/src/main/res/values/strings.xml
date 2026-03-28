@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Custom Soft Keyboard</string>
+    <string name="keyboard_name">Hexadecimal Keyboard</string>
+    
+    <!--HexadecimalHexadecimalKeyboardExample-->
+    <string name="text_title">Hexadecimal Compose Keyboard</string>
+    <string name="btn_enable_ime">Enable Hexadecimal Keyboard</string>
+    <string name="btn_select_ime">Select Hexadecimal Keyboard</string>
+    <string name="label_input_text_here">Input text here</string>
+
+    <!--Keys description-->
+    <string name="done">Done</string>
+    <string name="clear">Clear</string>
+    <string name="space">Space</string>
+    <string name="enter">Enter</string>
+
+    <!--Regular-->
+    <string name="description_not_available">Description not available</string>
+</resources>
